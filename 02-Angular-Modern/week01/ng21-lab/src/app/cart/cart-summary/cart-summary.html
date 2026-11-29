@@ -1,0 +1,12 @@
+<h2>Cart ({{cart.count$ | async}} items)</h2>
+@for (item of cart.items$ | async; track item.product.id) {
+    <p>
+        {{item.product.name}} x {{item.qty}}
+        <button (click)="cart.remove(item.product.id)">Remove</button>
+    </p>
+} @empty {
+    <p>Your Cart is Empty</p>
+}
+
+<p><b>Total: {{cart.total$ | async | currency: 'INR'}}</b></p>
+<button (click)="cart.clear()">Clear cart</button>

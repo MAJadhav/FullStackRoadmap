@@ -24,6 +24,7 @@
                 <th>Name</th>
                 <th>Price</th>
                 <th>Stock</th>
+                <th></th>
             </tr>
         </thead>
         <tbody>
@@ -52,11 +53,14 @@
                     }
                     }
                 </td>
+                <td>
+                    <button (click)="cart.add(product)" [disabled]="product.stock === 'out'">Add to cart</button>
+                </td>
             </tr>
             }
             @empty {
             <tr>
-                <td colspan="4">
+                <td colspan="5">
                     <div>No products match '{{searchTerm()}}'</div><button (click)="clearFilters()"
                         class="btn-class">Clear</button>
                 </td>

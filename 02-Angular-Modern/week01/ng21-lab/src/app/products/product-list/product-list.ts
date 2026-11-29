@@ -1,5 +1,6 @@
 import { Component, computed, signal } from '@angular/core';
 import { Category, Product, PRODUCTS } from '../product.model';
+import { LegacyCartService } from '../../cart/legacy-cart.service';
 
 @Component({
   selector: 'app-product-list',
@@ -18,6 +19,8 @@ export class ProductList {
     const cat = this.category();
     return this.products().filter(p => p.name.toLocaleLowerCase().includes(term) && (cat === 'all' || p.category === cat));
   });
+
+  constructor(public cart: LegacyCartService) {}
 
   clearFilters() {
     this.searchTerm.set('');
