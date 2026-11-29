@@ -1,13 +1,13 @@
 import { Component } from '@angular/core';
-import { LegacyCartService } from '../legacy-cart.service';
-import { AsyncPipe, CurrencyPipe } from '@angular/common';
+import { CurrencyPipe } from '@angular/common';
+import { CartService } from '../cart-service';
 
 @Component({
   selector: 'app-cart-summary',
-  imports: [AsyncPipe, CurrencyPipe],
+  imports: [CurrencyPipe],
   templateUrl: './cart-summary.html',
   styleUrl: './cart-summary.scss',
 })
 export class CartSummary {
-  constructor(public cart: LegacyCartService){}
+  constructor(public cart: CartService){}
 }
