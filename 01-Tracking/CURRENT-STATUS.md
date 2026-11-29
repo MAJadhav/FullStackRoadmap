@@ -4,31 +4,31 @@
 
 | Field | Value |
 |---|---|
-| Last updated | 28 Nov 2026 |
+| Last updated | 29 Nov 2026 |
 | Current phase | 1 — Modern Angular |
-| Current week / day | Week 1 · Day 2 ✅ (28 Nov) · next: **fix-up for Day 2 review items 5–8**, then **Week 1 · Day 3** (signals) |
+| Current week / day | Week 1 · Day 3 code ✅ (29 Nov) · Part D + self-check **pending** · next: **finish Day 3**, then **Week 1 · Day 4** (`input()`, `output()`, `model()`) |
 | Personal goal | Whole roadmap done by **15 Jan 2027** (about 3 days per roadmap week). Planned roadmap dates stay unchanged |
-| Pace check | Week 1 target finish: **29 Nov** (planned: 6 Dec). Days 1–2 of 6 done; Days 3–6 left. Realistic: finish Week 1 on **30 Nov–1 Dec** (a 1–2 day slip), unless Sunday covers 3+ days |
-| Hours this week | ~3.5 (Week 1) |
-| Total hours so far | ~7.5 |
-| On track? | ✅ Ahead of the planned dates · 🟡 1–2 days behind the 15 Jan pace |
+| Pace check | Week 1 target finish was **29 Nov** (planned: 6 Dec). Days 1–3 of 6 have code done; Days 4–6 left. Rest first. When you're back, finishing Day 3 + Day 4 together makes **1–2 Dec** realistic for Week 1. The roadmap has buffer weeks after Weeks 8 and 12 for slips like this |
+| Hours this week | ~5.5 (Week 1) |
+| Total hours so far | ~9.5 |
+| On track? | ✅ Ahead of the planned dates · 🟡 about 2–3 days behind the 15 Jan pace |
 
-## Last session (28 Nov 2026): Week 1 · Day 2
-- ✅ Product list in `ng21-lab` (`661f579`): signals + `computed()` filter, hand-made two-way binding (`[value]` + `(input)`), `@if/@else`, `@for` + `track product.id`, `@switch`, `@empty`. `$odd` zebra choice was correct.
-- ✅ `track` experiment done: `track id` moves DOM rows, `track $index` keeps rows in place and re-binds data, so DOM-only state (the note) sticks to the position.
-- ✅ Warm-up: zoneless notifiers answered correctly (Day 1 Q2 gap closed).
-- Trainer ran the compile errors + migration bonus on your code and logged the real output: `NG5002` (missing track), `NG8016` (`@let` before declaration), `NG8015` (assign to `@let`), and `ng generate @angular/core:control-flow` before/after.
-- Self-check: Q1 ✅, Q2 🟡 (old default was object identity, not "rebuild every change"), Q3 🟡 (command ✅; see the correction below), Q4 🟡 (`computed` vs `@let` table in the log). **Revise Q2 + Q4 on Sunday** (with Day 1 Q2 + Q3).
-- ⚠️ **Trainer correction:** the Day 2 lesson said `*ngIf`/`*ngFor` would "likely be removed in v22". Checked on npm: **Angular 22.3.0 (current latest) still ships them**, deprecated, "intent to remove in a future major release". Leftover `*ngIf` won't break the Week 14 upgrade; it's still debt to migrate.
+## How the trainer teaches (your request, 29 Nov)
+- Every concept gets a **real-life example** first (e.g. signals = Excel cells, computed = formula cells, effect = a macro).
+- Exercise instructions are **step by step and detailed**: what to create, where, what each line does, and what you should see when it works. No short, compressed instructions.
+
+## Last session (29 Nov 2026): Week 1 · Day 3
+- ✅ Counter (signal + 2 computed + effect with `onCleanup`), old-style `LegacyCartService` with BehaviorSubject (`b830333`), then refactored to a signals `CartService` with `asReadonly()`, computed `count`/`total`, and one `localStorage` effect (`776f7e8`). Trainer built it on 21.2.26: ✅ correct.
+- The first lesson was too compressed, so the trainer re-explained it with full code (same chat). All the correct facts, the mapping table, Part D steps and the self-check (answers hidden in a `<details>` block) are in `LEARNING-LOG.md` → "Week 1 · Day 3".
+- Stopped early (not feeling well). Nothing is lost: Part D and the self-check are the only steps left.
 
 ## Next session
-1. **Day 2 fix-up (~10 min), one commit `"Week 1 Day 2: review fixes"`:**
-   - Add `@let shown = filtered().length;` and `@let total = products().length;` and use them in the header (criterion 4 was missing).
-   - Clear button resets **both** signals (`clearFilters()` → search `''` + category `'all'`).
-   - Use `i` (`{{ i + 1 }}`) or delete the unused `let i = $index, last = $last`.
-   - `app.ts`: remove the unused `RouterOutlet`, `inject` and `OnInit` imports → the `NG8113` warning disappears. (The outlet comes back on Day 6.)
-   - Fill in the Day 2 confidence + the fix-up commit id in the log.
-2. **Week 1 · Day 3 (roadmap "Wed"):** signals: `signal()`, `computed()`, `effect()`, and when **not** to use `effect`. Exercise: counter + cart total as signals, then refactor a `BehaviorSubject` service into signals. The product list's `filtered` is already a `computed()`, so the cart can reuse `PRODUCTS`.
+1. **Finish Day 3 (~30 min):** read the Day 3 log entry, then:
+   - Small fixes: `app.html` has `<app-counter>` commented out but `app.ts` still imports `Counter` (warning `NG8113`), so un-comment it or remove the import. Delete the unused `LegacyCartService` import in `product-list.ts`.
+   - Run Part D (4 "break it" steps; watch the console with F12) and paste the output.
+   - Answer the 5 self-check questions in your own words, then compare with the hidden answers. Fill in Day 3 confidence.
+2. **Week 1 · Day 4 (roadmap "Thu"):** `input()`, `input.required()`, `output()`, `model()`. Exercise: parent/child "rating" component with `model()` (two-way binding). It can rate the products from your product list.
+3. **Sunday revision (moved):** Day 2 Q2 + Q4 and Day 1 Q2 + Q3 are still open.
 
 Weekday names in the roadmap (Mon, Tue…) now mean Day 1, Day 2… of that week. You work through them continuously, and the tracker logs actual dates next to planned ones (`PROGRESS.md`).
 

@@ -14,6 +14,103 @@ Newest entry at the top. Copy the template for each session.
 
 ---
 
+### Week 1 · Day 3 · 29 Nov 2026 · ~2 h (estimate, correct it if wrong)
+**Topic:** Signals: `signal()`, `computed()`, `effect()`, and when **not** to use `effect`
+
+> 📌 **Status: code done, review later.** Code committed (`b830333`, `776f7e8`). Part D (break it on purpose) and the self-check are **not done yet**. Revisit them when you feel well: read this entry, run Part D, answer the self-check in your own words, *then* open the answers.
+
+**Easy way to remember: an Excel sheet**
+| Angular | Excel | What it does |
+|---|---|---|
+| `signal()` | A cell you type into (A1 = 5) | Holds a value you can change |
+| `computed()` | A formula cell (B1 = A1 × 2) | Works out its value from other cells and updates by itself. You never type into it |
+| `effect()` | A macro that runs when a cell changes ("when A1 changes, save the file") | Does something **outside** the sheet (save, log). Doesn't hold a value |
+
+**Main rule:** if you want a **value**, use `computed`. If you want to **do** something (save, log, talk to a non-Angular library), use `effect`.
+
+**Facts (trainer checked these on Angular 21.2.26, the version `ng21-lab` installs):**
+- `signal`: read with `count()` (the brackets are required). `set(v)` replaces the value, `update(old => new)` works from the old value, `asReadonly()` gives a version without set/update.
+- **A signal only notifies when the new value is a different value (`Object.is`).** If you `push()` into the same array and `set()` it again, nothing updates. Always pass a new array or object: `[...list, x]`, `{ ...obj }`. (Trainer tested: the computed did not re-run after a same-reference `set`.)
+- `computed`: **lazy** means it only calculates when someone reads it. **Memoized** means that if its inputs didn't change, reading it again returns the saved answer. (Tested: 2 reads = 1 run.) Writing a signal inside a `computed` throws **NG0600** "Writing to signals is not allowed in a `computed`".
+- `effect`: runs once at the start, then again whenever a signal it read changes. It runs during change detection, not immediately. It must be **created** in a constructor or field initializer (an "injection context"). Otherwise you get **NG0203** (tested). Outside those places, use `runInInjectionContext(injector, () => effect(...))`.
+- `onCleanup(fn)` inside an effect runs before the next run and when the component is destroyed. Use it to cancel timers and subscriptions.
+- Effects created in a component are **component effects**. Effects created in a `providedIn: 'root'` service are **root effects**.
+- `effect`, `linkedSignal` and `toSignal` became **stable in Angular 20**.
+- Old tutorials show `effect(fn, { allowSignalWrites: true })`. In 21.2.26 that option is `@deprecated no longer required, signal writes are allowed by default`. It's allowed, but setting signals from an effect is still usually the wrong design.
+- To read the DOM **after** render (sizes, scroll), use `afterRenderEffect()`, not `effect()`.
+
+**When NOT to use effect (interview favourite)**
+| ❌ Don't | Why | ✅ Use |
+|---|---|---|
+| `effect(() => this.total.set(sum(this.items())))` | Two values to keep in sync, an extra change detection round, and possible loops or `ExpressionChangedAfterItHasBeenChecked` | `computed()` |
+| Reset signal B when signal A changes | Same problem | `linkedSignal()` (Week 2 Tue) |
+| Call an API when the search text changes | No debounce, no cancelling, race conditions | RxJS `debounceTime` + `switchMap` (Week 2 Thu) or `httpResource` (Week 2 Wed) |
+| Read the DOM after render | Effects run before the view updates | `afterRenderEffect()` |
+
+**Good uses of effect:** logging, saving to `localStorage`, updating a chart or map library.
+**Quick test:** if your effect's job is to *set a signal*, you almost always want `computed` or `linkedSignal` instead.
+
+**What I did:**
+- **Part A: Counter** (`signals/counter/`): `count` signal, `double` + `isEven` computed, +1 / −1 / Reset buttons, and an effect with a debounced "Saved" log using `onCleanup`.
+- **Part B: Old-style cart** (`b830333`): `LegacyCartService` with `BehaviorSubject` + `pipe(map())`, an "Add to cart" button in the product list (disabled when out of stock), and `CartSummary` using the `async` pipe.
+- **Part C: Signals cart** (`776f7e8`): `CartService` with a private `_items` signal seeded from `localStorage`, `items` via `asReadonly()`, `count` + `total` as `computed`, one effect that saves to `localStorage`, and `add/remove/clear` always creating new arrays. `CartSummary` switched from `| async` to `cart.total()` and similar calls.
+
+**BehaviorSubject → Signal mapping**
+| BehaviorSubject | Signal |
+|---|---|
+| `new BehaviorSubject(x)` | `signal(x)` |
+| `.value` | `_items()` |
+| `.next(v)` | `.set(v)` / `.update(fn)` |
+| `asObservable()` | `asReadonly()` |
+| `pipe(map(...))` | `computed(...)` |
+| `\| async` in the template | call it: `cart.total()` |
+
+The signals version is shorter: no `pipe`/`map`, no `AsyncPipe` import, no subscriptions to clean up.
+
+**Trainer code review (`b830333` + `776f7e8`, built with `ng build` on 21.2.26):**
+| # | Item | Verdict |
+|---|---|---|
+| 1 | `CartService`: private signal + `asReadonly()` + `computed` count/total + new arrays in `add/remove` | ✅ Correct |
+| 2 | One effect, used only for `localStorage` (a side effect, not derived state) | ✅ Correct use of `effect` |
+| 3 | `loadFromStorage()` with `try/catch` | ✅ Good: broken saved data won't crash the app |
+| 4 | Counter effect with `onCleanup` + `setTimeout` | ✅ Correct |
+| 5 | Legacy and signals carts kept as separate commits | ✅ The diff shows the refactor clearly |
+| 6 | Build warning **`NG8113: Counter is not used within the template of App`** | 🟡 `<app-counter>` is commented out in `app.html` but `Counter` is still in `imports`. Either un-comment it or remove it from `imports` |
+| 7 | `product-list.ts` still imports `LegacyCartService` but doesn't use it | 🟡 Delete that import line |
+| 8 | File is `cart-service.ts` (class `CartService`), and the spec's `describe('Cart')` | Nit: fine. That's how CLI v21 names generated files |
+
+**Still to do (when you're well):**
+- [ ] Fix items 6 and 7 above (2 minutes).
+- [ ] **Part D: break it on purpose.** Do one step at a time, look at the browser console (F12), then undo the change:
+  1. Inside `total`'s `computed(...)`, add `this._items.set([]);` → expect **NG0600**.
+  2. In `add()`, write `const items = this._items(); items.push({ product, qty: 1 }); this._items.set(items);` → the cart on screen does **not** change. Write down why.
+  3. Move the `effect(...)` from the constructor into the `add()` method → click "Add to cart" → expect **NG0203**.
+  4. Add `totalBad = signal(0)` and in the constructor `effect(() => this.totalBad.set(...same reduce...))`. It works, so write 2 lines on why it's still wrong. Then delete it.
+- [ ] Self-check below, in your own words, **before** opening the answers.
+
+**Self-check questions**
+1. Which one is lazy and memoized, `computed` or `effect`? What does "lazy" mean in practice?
+2. Why does `list.push(x); sig.set(list)` not update the screen? Give 2 correct ways to write it.
+3. Where can `effect()` be created? What's the way out if you need it somewhere else?
+4. Give 3 good uses of `effect`, and 2 wrong uses with what to use instead.
+5. Give one case where you'd keep RxJS instead of signals.
+
+<details><summary>Answers (open only after you've tried)</summary>
+
+1. **`computed`.** Lazy = it only calculates when someone reads it. Memoized = if its inputs didn't change, it returns the saved answer without calculating again.
+2. It's the **same array object**, so `Object.is(old, new)` is `true` and the signal thinks nothing changed. Correct: `sig.update(l => [...l, x])` or `sig.set([...list, x])`.
+3. In a constructor or a field initializer (an injection context). Way out: `runInInjectionContext(injector, () => effect(...))`. Otherwise you get NG0203.
+4. Good: logging, saving to `localStorage`, updating a non-Angular library (chart or map). Wrong: setting a value worked out from other signals (→ `computed`), and resetting signal B when A changes (→ `linkedSignal`).
+5. Events over time: a search box with `debounceTime` + `switchMap`, websockets, cancelling old HTTP calls. Signals hold the **current value**. RxJS is for **streams of events over time**.
+
+**Part D expected answers:** (1) NG0600. (2) Same array reference → `Object.is` says equal → no update. (3) NG0203, because effects can only be created in an injection context. (4) Two copies of one value, an extra change detection round, and a risk of loops. `computed` does it in one line.
+</details>
+
+**Stuck on / questions:** The first lesson's exercise instructions were too short to follow. The trainer re-explained everything with full code and examples (same chat, 29 Nov). From now on, lessons use a real-life example for each concept and step-by-step exercise instructions.
+**Confidence (1–5):** _(fill in after Part D + self-check)_
+
+---
+
 ### Week 1 · Day 2 · 28 Nov 2026 · ~2.5 h (estimate, correct it if wrong)
 **Topic:** Built-in control flow: `@if / @else if / @else`, `@for` with required `track`, `@empty`, `@switch`, `@let`
 
