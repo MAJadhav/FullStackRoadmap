@@ -4,31 +4,35 @@
 
 | Field | Value |
 |---|---|
-| Last updated | 29 Nov 2026 |
+| Last updated | 30 Nov 2026 |
 | Current phase | 1 — Modern Angular |
-| Current week / day | Week 1 · Day 3 code ✅ (29 Nov) · Part D + self-check **pending** · next: **finish Day 3**, then **Week 1 · Day 4** (`input()`, `output()`, `model()`) |
+| Current week / day | Week 1 · Day 4 code ✅ (30 Nov, `1cf6580`) · review fixes **pending** · next: **Week 1 · Day 5** (`inject()`, `viewChild()`, `contentChild()`, `viewChildren()`) |
 | Personal goal | Whole roadmap done by **15 Jan 2027** (about 3 days per roadmap week). Planned roadmap dates stay unchanged |
-| Pace check | Week 1 target finish was **29 Nov** (planned: 6 Dec). Days 1–3 of 6 have code done; Days 4–6 left. Rest first. When you're back, finishing Day 3 + Day 4 together makes **1–2 Dec** realistic for Week 1. The roadmap has buffer weeks after Weeks 8 and 12 for slips like this |
-| Hours this week | ~5.5 (Week 1) |
-| Total hours so far | ~9.5 |
-| On track? | ✅ Ahead of the planned dates · 🟡 about 2–3 days behind the 15 Jan pace |
+| Pace check | Week 1 target finish was **29 Nov** (planned: 6 Dec). Days 1–4 of 6 have code done; Days 5–6 left. Doing Day 5 + Day 6 on **1 Dec** finishes Week 1 about 2 days behind the 15 Jan pace. The buffer weeks after Weeks 8 and 12 can absorb that |
+| Hours this week | ~7.5 (Week 1) |
+| Total hours so far | ~11.5 |
+| On track? | ✅ Ahead of the planned dates · 🟡 about 2 days behind the 15 Jan pace |
 
-## How the trainer teaches (your request, 29 Nov)
+## How the trainer teaches (your requests)
+- **Problem statement first (30 Nov):** every exercise starts with the purpose: what we're building, why, and what you'll have at the end (e.g. "a reusable star-rating component for the product list"). Only then come the steps.
 - Every concept gets a **real-life example** first (e.g. signals = Excel cells, computed = formula cells, effect = a macro).
 - Exercise instructions are **step by step and detailed**: what to create, where, what each line does, and what you should see when it works. No short, compressed instructions.
 
-## Last session (29 Nov 2026): Week 1 · Day 3
-- ✅ Counter (signal + 2 computed + effect with `onCleanup`), old-style `LegacyCartService` with BehaviorSubject (`b830333`), then refactored to a signals `CartService` with `asReadonly()`, computed `count`/`total`, and one `localStorage` effect (`776f7e8`). Trainer built it on 21.2.26: ✅ correct.
-- The first lesson was too compressed, so the trainer re-explained it with full code (same chat). All the correct facts, the mapping table, Part D steps and the self-check (answers hidden in a `<details>` block) are in `LEARNING-LOG.md` → "Week 1 · Day 3".
-- Stopped early (not feeling well). Nothing is lost: Part D and the self-check are the only steps left.
+## Last session (30 Nov 2026): Week 1 · Day 4
+- ✅ Star-rating component with `model` / `input` / `input.required` / `booleanAttribute` / `output`, a `[(value)]` playground, and a "Ratings" column in the product list using the long form (`1cf6580`). Day 3 import fixes done (0 build warnings).
+- Self-check reviewed: Q1, Q3, Q5 ✅ · Q2 + Q4 🟡 (corrected answers in `LEARNING-LOG.md` → "Week 1 · Day 4").
+- Your question "should rating be on the `Product` model?" is answered in the log: average rating yes, each user's rating no (separate `Review` entity, one-to-many).
 
 ## Next session
-1. **Finish Day 3 (~30 min):** read the Day 3 log entry, then:
-   - Small fixes: `app.html` has `<app-counter>` commented out but `app.ts` still imports `Counter` (warning `NG8113`), so un-comment it or remove the import. Delete the unused `LegacyCartService` import in `product-list.ts`.
-   - Run Part D (4 "break it" steps; watch the console with F12) and paste the output.
-   - Answer the 5 self-check questions in your own words, then compare with the hidden answers. Fill in Day 3 confidence.
-2. **Week 1 · Day 4 (roadmap "Thu"):** `input()`, `input.required()`, `output()`, `model()`. Exercise: parent/child "rating" component with `model()` (two-way binding). It can rate the products from your product list.
-3. **Sunday revision (moved):** Day 2 Q2 + Q4 and Day 1 Q2 + Q3 are still open.
+1. **Day 4 fix-up (~10 min), then commit:**
+   - `product-list.ts`: `Object.keys(this.ratings)` → `Object.keys(this.ratings())` (the header is stuck at "Rated: 4").
+   - `star-rating.spec.ts`: add `fixture.componentRef.setInput('label', 'Test');` right after `TestBed.createComponent(StarRating);`.
+   - `app.spec.ts`: change the `h1` / `'Hello, ng21-lab'` check to `h3` / `'Rating Playground'`.
+   - Delete the duplicate `<h5>Showing …</h5>` at the bottom of `product-list.html` (unless you're keeping it on purpose).
+   - Run `ng test --watch=false` → expect **7 passed**.
+2. **Week 1 · Day 5 (roadmap "Fri"):** `inject()` vs constructor injection; signal queries `viewChild()`, `contentChild()`, `viewChildren()`. Exercise: refactor all constructor DI to `inject()` (`ProductList`, `CartSummary` still use `constructor(public cart: CartService)`).
+3. **Still open (optional):** Day 3 Part D + self-check, and Day 4 Step 7 "break it" errors.
+4. **Sunday revision:** Day 4 Q2 + Q4, Day 2 Q2 + Q4, Day 1 Q2 + Q3.
 
 Weekday names in the roadmap (Mon, Tue…) now mean Day 1, Day 2… of that week. You work through them continuously, and the tracker logs actual dates next to planned ones (`PROGRESS.md`).
 

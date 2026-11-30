@@ -12,6 +12,7 @@ describe('StarRating', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(StarRating);
+    fixture.componentRef.setInput('label', 'Test');
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

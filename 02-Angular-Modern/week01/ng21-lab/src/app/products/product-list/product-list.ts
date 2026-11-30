@@ -24,7 +24,7 @@ export class ProductList {
   ratings = signal<Record<number, number>>({});
   lastMessage = signal('');
 
-  ratedCount = computed(() => Object.keys(this.ratings).length);
+  ratedCount = computed(() => Object.keys(this.ratings()).length);
 
   constructor(public cart: CartService) {}
 

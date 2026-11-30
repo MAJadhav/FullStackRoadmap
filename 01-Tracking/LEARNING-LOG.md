@@ -14,6 +14,95 @@ Newest entry at the top. Copy the template for each session.
 
 ---
 
+### Week 1 · Day 4 · 30 Nov 2026 · ~2 h (estimate, correct it if wrong)
+**Topic:** Signal-based component APIs: `input()`, `input.required()`, `output()`, `model()` (two-way binding)
+
+**Problem statement (what we built and why):** a reusable ⭐ **star-rating component** (the child) that any screen (the parent) can drop in. The parent gives it a label and a current rating, the user clicks stars, and the parent finds out about the new rating. We used it in two places: a "Rating playground" (`[(value)]` two-way binding) and a "Rating" column in the product list (one rating per product, stored by product id).
+
+**Easy way to remember: manager (parent) and employee (child)**
+| API | Real-life example | What it does |
+|---|---|---|
+| `input()` | The manager hands the employee a **name badge** | Data comes IN from the parent. The child can read it, but can't change it |
+| `input.required()` | A form field with a red `*` | The parent **must** pass it, or the app doesn't compile |
+| `output()` | A **doorbell** | The child rings it (`emit`), and the parent decides what to do |
+| `model()` | An **AC** with a remote (parent) and buttons on the unit (child) | Both sides can change the value, and both always see the same number |
+
+**Old way → new way**
+| Old (decorators) | New (signals) |
+|---|---|
+| `@Input() max = 5;` | `max = input(5);` |
+| `@Input({ required: true }) label!: string;` | `label = input.required<string>();` |
+| `@Output() rated = new EventEmitter<number>();` | `rated = output<number>();` |
+| `@Input() value` + `@Output() valueChange` (a pair) | `value = model(0);` |
+| `ngOnChanges` to react to input changes | `computed(() => ... this.max() ...)` |
+
+**Facts (trainer checked these on Angular 21.2.26):**
+- `input`, `output` and `model` are tagged `@publicApi 19.0` in the 21.2.26 typings, so they've been **stable since Angular 19**.
+- An input is a read-only signal: read it with `label()`. There's no `.set()`. Trying it gives `TS2339: Property 'set' does not exist on type 'InputSignal<string>'`.
+- `model()` creates **two things**: an input `value` and an output `valueChange`. The child can `set()` it. The parent can bind it two-way (`[(value)]`) **or one-way** (`[value]="4"`, like "Gym average").
+- `[(value)]="sig"` with a signal means `[value]="sig()" (valueChange)="sig.set($event)"`. In `[( )]`, pass the signal **without** brackets. With brackets you get `NG5002: Unsupported expression in a two-way binding`.
+- `input(false, { transform: booleanAttribute })` lets the parent write just `readonly`. (`numberAttribute` does the same for numbers.)
+- Inputs are type-checked in templates: `[value]="'four'"` gives `TS2322: Type 'string' is not assignable to type 'number'`.
+- A missing required input fails at compile time: `NG8008: Required input 'label' from component StarRating must be specified.`
+- Reading a required input in the constructor: a **direct** read fails at compile time with `NG8118`. A read hidden inside a method compiles but crashes at runtime with `NG0950: Input "label" is required but no value is available yet.` Read inputs in the template, in `computed()`, or in event handlers.
+- **New today (from your tests):** `TestBed.createComponent(StarRating)` doesn't set inputs, so the template's `label()` throws **NG0950**. In tests, set required inputs with `fixture.componentRef.setInput('label', 'Test')` before `whenStable()`. (More in Week 4.)
+
+**What I did:**
+- Generated `shared/star-rating` with `model` `value`, `input` `max`, `input.required` `label`, a `booleanAttribute` `readonly` input, `output` `rated`, and a `stars` computed from `max()`.
+- Rating playground in `App`: `[(value)]="workoutRating"` plus a "Parent: reset to 3" button (both directions work), and a read-only "Gym average" (`[value]="4" readonly`).
+- Product list: a "Ratings" column using the long form `[value]="ratingOf(product.id)" (valueChange)="setRating(product.id, $event)"` and `(rated)="onRated(product, $event)"`, with ratings in one `Record<number, number>` signal (updated with a new object each time), a `ratedCount` computed and a "Thanks!" message.
+- Day 3 clean-up done: `Counter` import removed (the `NG8113` warning is gone) and the unused `LegacyCartService` import deleted.
+- Changed the stars to coloured squares (background colour) instead of the `★` character.
+
+**Trainer code review (`1cf6580`, built and tested on 21.2.26):**
+| # | Item | Verdict |
+|---|---|---|
+| 1 | `StarRating`: `model` + `input` + `input.required` + `booleanAttribute` + `output`, `stars` as a `computed` from `max()` | ✅ Correct |
+| 2 | Playground `[(value)]="workoutRating"` (no brackets) + one-way `[value]="4" readonly` | ✅ Correct |
+| 3 | Product list long form + `setRating` builds a **new object** (`{ ...r, [id]: stars }`) | ✅ Correct, and it applies the Day 3 `Object.is` rule |
+| 4 | Day 3 fixes (`Counter` and `LegacyCartService` imports) | ✅ Done. `ng build` now has 0 warnings |
+| 5 | **`ratedCount = computed(() => Object.keys(this.ratings).length)`**: the signal isn't called | ❌ **Bug.** The header always shows **"Rated: 4"** and never changes. `this.ratings` without `()` is the signal *function*. Angular attaches `set`, `update`, `asReadonly` (and `toString` in dev mode) to that function, so `Object.keys` returns those 4 names (trainer ran it: `keys=toString,set,update,asReadonly`). And because the signal is never *read*, the `computed` has no dependency, so it never recalculates. TypeScript can't catch it because `Object.keys()` accepts any object. **Fix:** `Object.keys(this.ratings()).length` |
+| 6 | `ng test`: **2 of 7 tests fail** | 🟡 (a) `star-rating.spec.ts` "should create" → NG0950, because `label` is required and the test doesn't set it. Fix: add `fixture.componentRef.setInput('label', 'Test');` right after `TestBed.createComponent(StarRating);`. (b) `app.spec.ts` "should render title" still expects `<h1>Hello, ng21-lab</h1>`, which was removed on Day 2 (`661f579`), so this one has been failing since then. Fix: expect `querySelector('h3')?.textContent` to contain `'Rating Playground'`. Trainer ran all 3 fixes (5, 6a, 6b): **7/7 tests pass** |
+| 7 | Extra `<h5>Showing {{shown}} of {{total}}</h5>` at the bottom of `product-list.html` | 🟡 It duplicates the header. If it was an experiment to see whether `@let` works further down the template: it does (a `@let` is visible to everything after it at the same level and inside it). Otherwise delete it |
+| 8 | Stars are coloured squares, not `★` | Your choice, and it works. If the `★` showed up as strange characters, the file encoding was the problem. The HTML entity `&#9733;` always works |
+| 9 | Step 7 "break it" errors | Not pasted (optional). The expected errors are in the Facts above |
+
+**Interview point from item 5:** "forgot to call the signal" is the most common signals bug. In **templates**, Angular warns you: `{{ ratings }}` without `()` triggers extended diagnostic **NG8109** (`interpolatedSignalNotInvoked`). In **TypeScript** there's no such warning, so read every `computed` and check that each signal inside it has `()`.
+
+**Self-check (my answers → trainer review):**
+1. **`input()` vs `model()`: which one can the child change?**
+   My answer: `input` passes data parent → child (one-way, property binding). `model` is two-way: both parent and child can read and write it, which `[()]` and the `[value]` + `(valueChange)` split show. `model` is the one the child can change.
+   **Trainer:** ✅ Correct. One addition: `model` doesn't *force* two-way binding. The parent can still bind it one-way (`[value]="4"` in your "Gym average"). `model` = "a writable input that also announces its changes (`valueChange`)".
+2. **`[(value)]="x"` is shorthand for what?**
+   My answer: `[value]="x"` and `(valueChange)="onChange(xyz)"`.
+   **Trainer:** 🟡 The shape is right (an input + an output called `valueChange`), but both halves need to be exact. When `x` is a **signal**: `[value]="x()" (valueChange)="x.set($event)"`. You read the signal with `()` going in, and write the new value (`$event`) back into the same signal coming out, not into some other `onChange()` method. When `x` is a plain class field (the old way): `[value]="x" (valueChange)="x = $event"`.
+3. **Why did the product table use `[value]` + `(valueChange)` instead of `[(value)]`?**
+   My answer: two-way binding needs one writable signal per child. The table has 8 rows and no signal per row, and the ratings live in one object keyed by product id, so we use the long form and explicitly say which method to run.
+   **Trainer:** ✅ Correct. More precise wording for the last part: the **child doesn't change at all**. The long form tells the **parent** where to *read* the value from (`ratingOf(product.id)`) and where to *write* it back (`setRating(product.id, $event)`). The same `StarRating` works with either syntax, because it doesn't know or care how the parent stores the value.
+4. **Why is `input.required()` safer than `@Input()`? What happens if you read it in the constructor?**
+   My answer: it makes the input required, so the parent must pass it. With `@Input()` there was no check and you'd get `undefined`. `input.required` gives a compile error, so devs can't forget it.
+   **Trainer:** 🟡 The first half ✅ (that's `NG8008`). The second half wasn't answered. **Full answer:** "In the constructor the parent hasn't passed anything yet. A direct read like `this.label()` fails at compile time with `NG8118`. A read hidden inside a method that the constructor calls compiles, but throws `NG0950` at runtime. So read required inputs in the template, in `computed()` or in event handlers. The same `NG0950` appears in unit tests if you don't call `fixture.componentRef.setInput(...)`."
+5. **When would you use `output()` instead of `model()`?**
+   My answer: `output()` emits an event from child to parent (one way only). If both sides need to pass the value, use `model`.
+   **Trainer:** ✅ Correct. Sharper rule of thumb: **`model` = a value we share** (state). **`output` = "something happened"** (an event). Ask yourself: "will the parent just store this value and pass it back in?" Yes → `model`. "Will the parent *do* something else, like show a message, call an API or navigate?" → `output`. In your code, `value` is shared state (`model`), and `rated` is an event the parent reacts to by showing "Thanks!" (`output`).
+
+**My question: shouldn't the rating be a property of the `Product` model, as in a standard e-commerce app?**
+**Trainer:** Half right. A real shop keeps **two different things**:
+| | What it is | Where it lives |
+|---|---|---|
+| **Average rating** (what everyone thinks) | `averageRating: 4.3`, `ratingCount: 128` | ✅ **Yes, on the product** (product DTO / API response). The backend works it out from the reviews and the frontend only displays it |
+| **One user's rating / review** | `{ productId, userId, stars, comment, createdAt }` | ❌ **Not on the product.** It's a separate `Review` entity: one product has **many** reviews (one-to-many), in its own table, sent with `POST /api/products/{id}/reviews` |
+
+A single `rating` field on `Product` would mean one rating per product **for all users**, which is wrong. Product data from the API should also stay unchanged. Mixing "my rating" into product objects mixes server data with this user's own state.
+Our `ratings: Record<productId, stars>` signal is actually a small version of the second row ("**my** ratings, by product id"), so it's closer to the real design than `product.rating`. What's still missing compared to a real app: it lives in the component (it would move to a `ReviewService`, like `CartService`), it's lost on refresh (no API or storage), and it doesn't know which user rated. You'll design exactly this kind of one-to-many table in Week 7 (normalisation + ERD).
+
+**Code / commit:** `1cf6580 Week 1 Day 4: signal inputs, output, model star rating`. Fix-up for review items 5–7: _(add commit)_
+**Stuck on / questions:** The exercise steps didn't explain *why* we were doing them (no business purpose up front). **From now on, every exercise starts with a problem statement (what we're building and why), then the step-by-step instructions.**
+**Revise on Sunday:** Q2 (exact `[(value)]` long form with a signal) + Q4 (NG8118 vs NG0950).
+**Confidence (1–5):** _(fill in)_
+
+---
+
 ### Week 1 · Day 3 · 29 Nov 2026 · ~2 h (estimate, correct it if wrong)
 **Topic:** Signals: `signal()`, `computed()`, `effect()`, and when **not** to use `effect`
 
