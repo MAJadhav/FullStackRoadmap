@@ -1,0 +1,6 @@
+.star-rating { display: inline-flex; align-items: center; gap: 2px; }
+.label { margin-right: 6px; }
+.star { background-color: #ccc; border: none; font-size: 1.4rem; color: #ccc; cursor: pointer; padding: 0 2px; width: 1rem; height: 1rem;}
+.star.filled { background-color: #f5a623; }
+.star:disabled { cursor: default; }
+.score { margin-left: 6px; font-size: 0.85rem; color: #666; }

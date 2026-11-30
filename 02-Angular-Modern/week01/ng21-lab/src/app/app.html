@@ -1,3 +1,11 @@
+<section class="playground">
+    <h3>Rating Playground</h3>
+    <app-star-rating label="Today's Workout" [(value)]="workoutRating"></app-star-rating>
+    <p>Parent sees: {{workoutRating()}}</p>
+    <button (click)="workoutRating.set(3)">Parent: reset to 3</button>
+    <br/>
+    <app-star-rating label="Gym average" [value]="4" readonly></app-star-rating>
+</section>
+
 <app-product-list></app-product-list>
- <!-- <app-counter></app-counter> -->
 <app-cart-summary></app-cart-summary>

@@ -15,7 +15,10 @@
 </div>
 @let shown = filtered().length;
 @let total = products().length;
-<h5>Showing {{shown}} of {{total}} Products</h5>
+<h5>Showing {{shown}} of {{total}} Products · Rated: {{ ratedCount() }}</h5>
+@if (lastMessage()) {
+    <p class="rated-message">{{lastMessage()}}</p>
+}
 <div>
     <table>
         <thead>
@@ -24,6 +27,7 @@
                 <th>Name</th>
                 <th>Price</th>
                 <th>Stock</th>
+                <th>Ratings</th>
                 <th></th>
             </tr>
         </thead>
@@ -54,13 +58,16 @@
                     }
                 </td>
                 <td>
+                    <app-star-rating label="Rate" [value]="ratingOf(product.id)" (valueChange)="setRating(product.id, $event)" (rated)="onRated(product, $event)"></app-star-rating>
+                </td>
+                <td>
                     <button (click)="cart.add(product)" [disabled]="product.stock === 'out'">Add to cart</button>
                 </td>
             </tr>
             }
             @empty {
             <tr>
-                <td colspan="5">
+                <td colspan="6">
                     <div>No products match '{{searchTerm()}}'</div><button (click)="clearFilters()"
                         class="btn-class">Clear</button>
                 </td>
@@ -71,4 +78,8 @@
 </div>
 <div>
     <button (click)="shuffleList()" class="btn-class">Shuffle List</button>
+</div>
+
+<div>
+    <h5>Showing {{shown}} of {{total}}  </h5>
 </div>

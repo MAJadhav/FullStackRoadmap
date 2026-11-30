@@ -1,11 +1,11 @@
 import { Component, computed, signal } from '@angular/core';
 import { Category, Product, PRODUCTS } from '../product.model';
-import { LegacyCartService } from '../../cart/legacy-cart.service';
 import { CartService } from '../../cart/cart-service';
+import { StarRating } from '../../shared/star-rating/star-rating';
 
 @Component({
   selector: 'app-product-list',
-  imports: [],
+  imports: [StarRating],
   templateUrl: './product-list.html',
   styleUrl: './product-list.scss',
 })
@@ -21,7 +21,24 @@ export class ProductList {
     return this.products().filter(p => p.name.toLocaleLowerCase().includes(term) && (cat === 'all' || p.category === cat));
   });
 
+  ratings = signal<Record<number, number>>({});
+  lastMessage = signal('');
+
+  ratedCount = computed(() => Object.keys(this.ratings).length);
+
   constructor(public cart: CartService) {}
+
+  ratingOf(id: number): number {
+    return this.ratings()[id] ?? 0;
+  }
+
+  setRating(id: number, stars: number) {
+    this.ratings.update(r => ({...r, [id]: stars}));
+  }
+
+  onRated(product: Product, stars: number) {
+    this.lastMessage.set(`Thanks! You rated ${product.name} ${stars}★`);
+  }
 
   clearFilters() {
     this.searchTerm.set('');
