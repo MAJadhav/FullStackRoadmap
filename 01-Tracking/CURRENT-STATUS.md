@@ -6,9 +6,9 @@
 |---|---|
 | Last updated | 30 Nov 2026 |
 | Current phase | 1 — Modern Angular |
-| Current week / day | Week 1 · Day 4 code ✅ (30 Nov, `1cf6580`) · review fixes **pending** · next: **Week 1 · Day 5** (`inject()`, `viewChild()`, `contentChild()`, `viewChildren()`) |
+| Current week / day | Week 1 · Day 4 ✅ (30 Nov, `1cf6580` + fixes `9200116`, 7/7 tests pass) · next: **Week 1 · Day 5** (`inject()`, `viewChild()`, `contentChild()`, `viewChildren()`) |
 | Personal goal | Whole roadmap done by **15 Jan 2027** (about 3 days per roadmap week). Planned roadmap dates stay unchanged |
-| Pace check | Week 1 target finish was **29 Nov** (planned: 6 Dec). Days 1–4 of 6 have code done; Days 5–6 left. Doing Day 5 + Day 6 on **1 Dec** finishes Week 1 about 2 days behind the 15 Jan pace. The buffer weeks after Weeks 8 and 12 can absorb that |
+| Pace check | Week 1 target finish was **29 Nov** (planned: 6 Dec). Days 1–4 of 6 done; Days 5–6 left. Doing Day 5 + Day 6 on **1 Dec** finishes Week 1 about 2 days behind the 15 Jan pace. The buffer weeks after Weeks 8 and 12 can absorb that |
 | Hours this week | ~7.5 (Week 1) |
 | Total hours so far | ~11.5 |
 | On track? | ✅ Ahead of the planned dates · 🟡 about 2 days behind the 15 Jan pace |
@@ -20,19 +20,14 @@
 
 ## Last session (30 Nov 2026): Week 1 · Day 4
 - ✅ Star-rating component with `model` / `input` / `input.required` / `booleanAttribute` / `output`, a `[(value)]` playground, and a "Ratings" column in the product list using the long form (`1cf6580`). Day 3 import fixes done (0 build warnings).
+- ✅ Fix-up `9200116`: `ratedCount` now calls the signal, both specs fixed, duplicate `<h5>` removed. Trainer verified: 0 build warnings, **7/7 tests pass**. Step 7 "break it" errors all matched. Day 4 confidence: 5.
 - Self-check reviewed: Q1, Q3, Q5 ✅ · Q2 + Q4 🟡 (corrected answers in `LEARNING-LOG.md` → "Week 1 · Day 4").
 - Your question "should rating be on the `Product` model?" is answered in the log: average rating yes, each user's rating no (separate `Review` entity, one-to-many).
 
 ## Next session
-1. **Day 4 fix-up (~10 min), then commit:**
-   - `product-list.ts`: `Object.keys(this.ratings)` → `Object.keys(this.ratings())` (the header is stuck at "Rated: 4").
-   - `star-rating.spec.ts`: add `fixture.componentRef.setInput('label', 'Test');` right after `TestBed.createComponent(StarRating);`.
-   - `app.spec.ts`: change the `h1` / `'Hello, ng21-lab'` check to `h3` / `'Rating Playground'`.
-   - Delete the duplicate `<h5>Showing …</h5>` at the bottom of `product-list.html` (unless you're keeping it on purpose).
-   - Run `ng test --watch=false` → expect **7 passed**.
-2. **Week 1 · Day 5 (roadmap "Fri"):** `inject()` vs constructor injection; signal queries `viewChild()`, `contentChild()`, `viewChildren()`. Exercise: refactor all constructor DI to `inject()` (`ProductList`, `CartSummary` still use `constructor(public cart: CartService)`).
-3. **Still open (optional):** Day 3 Part D + self-check, and Day 4 Step 7 "break it" errors.
-4. **Sunday revision:** Day 4 Q2 + Q4, Day 2 Q2 + Q4, Day 1 Q2 + Q3.
+1. **Week 1 · Day 5 (roadmap "Fri"):** `inject()` vs constructor injection; signal queries `viewChild()`, `contentChild()`, `viewChildren()`. Exercise: refactor all constructor DI to `inject()` (`ProductList`, `CartSummary` still use `constructor(public cart: CartService)`).
+2. **Still open (optional):** Day 3 Part D + self-check.
+3. **Sunday revision:** Day 4 Q2 + Q4, Day 2 Q2 + Q4, Day 1 Q2 + Q3.
 
 Weekday names in the roadmap (Mon, Tue…) now mean Day 1, Day 2… of that week. You work through them continuously, and the tracker logs actual dates next to planned ones (`PROGRESS.md`).
 

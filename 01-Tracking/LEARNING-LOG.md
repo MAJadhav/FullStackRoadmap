@@ -65,7 +65,7 @@ Newest entry at the top. Copy the template for each session.
 | 6 | `ng test`: **2 of 7 tests fail** | 🟡 (a) `star-rating.spec.ts` "should create" → NG0950, because `label` is required and the test doesn't set it. Fix: add `fixture.componentRef.setInput('label', 'Test');` right after `TestBed.createComponent(StarRating);`. (b) `app.spec.ts` "should render title" still expects `<h1>Hello, ng21-lab</h1>`, which was removed on Day 2 (`661f579`), so this one has been failing since then. Fix: expect `querySelector('h3')?.textContent` to contain `'Rating Playground'`. Trainer ran all 3 fixes (5, 6a, 6b): **7/7 tests pass** |
 | 7 | Extra `<h5>Showing {{shown}} of {{total}}</h5>` at the bottom of `product-list.html` | 🟡 It duplicates the header. If it was an experiment to see whether `@let` works further down the template: it does (a `@let` is visible to everything after it at the same level and inside it). Otherwise delete it |
 | 8 | Stars are coloured squares, not `★` | Your choice, and it works. If the `★` showed up as strange characters, the file encoding was the problem. The HTML entity `&#9733;` always works |
-| 9 | Step 7 "break it" errors | Not pasted (optional). The expected errors are in the Facts above |
+| 9 | Step 7 "break it" errors | ✅ Done. All 5 errors matched the expected ones in the Facts above (confirmed 30 Nov) |
 
 **Interview point from item 5:** "forgot to call the signal" is the most common signals bug. In **templates**, Angular warns you: `{{ ratings }}` without `()` triggers extended diagnostic **NG8109** (`interpolatedSignalNotInvoked`). In **TypeScript** there's no such warning, so read every `computed` and check that each signal inside it has `()`.
 
@@ -96,10 +96,10 @@ Newest entry at the top. Copy the template for each session.
 A single `rating` field on `Product` would mean one rating per product **for all users**, which is wrong. Product data from the API should also stay unchanged. Mixing "my rating" into product objects mixes server data with this user's own state.
 Our `ratings: Record<productId, stars>` signal is actually a small version of the second row ("**my** ratings, by product id"), so it's closer to the real design than `product.rating`. What's still missing compared to a real app: it lives in the component (it would move to a `ReviewService`, like `CartService`), it's lost on refresh (no API or storage), and it doesn't know which user rated. You'll design exactly this kind of one-to-many table in Week 7 (normalisation + ERD).
 
-**Code / commit:** `1cf6580 Week 1 Day 4: signal inputs, output, model star rating`. Fix-up for review items 5–7: _(add commit)_
+**Code / commit:** `1cf6580 Week 1 Day 4: signal inputs, output, model star rating`. Fix-up for review items 5–7: `9200116 Week 1 Day 4: Code and Tests Fixes` (trainer verified on 21.2.26: `ng build` 0 warnings, `ng test` **7/7 passed**, "Rated" counter fixed, duplicate `<h5>` removed)
 **Stuck on / questions:** The exercise steps didn't explain *why* we were doing them (no business purpose up front). **From now on, every exercise starts with a problem statement (what we're building and why), then the step-by-step instructions.**
 **Revise on Sunday:** Q2 (exact `[(value)]` long form with a signal) + Q4 (NG8118 vs NG0950).
-**Confidence (1–5):** _(fill in)_
+**Confidence (1–5):** 5
 
 ---
 
