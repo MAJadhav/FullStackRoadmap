@@ -1,0 +1,26 @@
+.panel {
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    background: #f5f5f5;
+}
+
+.panel-body {
+    padding: 12px;
+}
+
+.panel-footer {
+    border-top: 1px solid #ddd;
+    padding: 8px 12px;
+}
+
+.panel-footer.empty {
+    display: none;
+}

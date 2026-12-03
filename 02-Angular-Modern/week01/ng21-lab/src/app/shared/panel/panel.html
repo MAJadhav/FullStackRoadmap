@@ -1,0 +1,16 @@
+<section class="panel">
+    <header class="panel-header">
+        <h3>{{ heading() }}</h3>
+        <button type="button" (click)="collapsed.update(c => !c)">
+            {{collapsed() ? "Show" : "Hide"}}
+        </button>
+    </header>
+
+    <div class="panel-body" [hidden]="collapsed()">
+        <ng-content />
+    </div>
+
+    <footer class="panel-footer" [class.empty]="!hasFooter()" [hidden]="collapsed()">
+        <ng-content select="[panelFooter]" />
+    </footer>
+</section>

@@ -1,4 +1,4 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal, afterNextRender, ElementRef, viewChild, viewChildren } from '@angular/core';
 import { Category, Product, PRODUCTS } from '../product.model';
 import { CartService } from '../../cart/cart-service';
 import { StarRating } from '../../shared/star-rating/star-rating';
@@ -10,6 +10,19 @@ import { StarRating } from '../../shared/star-rating/star-rating';
   styleUrl: './product-list.scss',
 })
 export class ProductList {
+
+  protected readonly cart = inject(CartService);
+  
+  private readonly searchBox = viewChild.required<ElementRef<HTMLInputElement>>('box');
+  private readonly ratingWidgets = viewChildren(StarRating);
+
+  protected readonly unratedOnScreen = computed(()=> {
+    return this.ratingWidgets().filter(w => w.value() === 0).length;
+  });
+
+  focusFirstUnrated() {
+    this.ratingWidgets().find(w => w.value() === 0)?.focus();
+  }
 
   products = signal<Product[]>(PRODUCTS);
   searchTerm = signal<string>('');
@@ -26,7 +39,9 @@ export class ProductList {
 
   ratedCount = computed(() => Object.keys(this.ratings()).length);
 
-  constructor(public cart: CartService) {}
+  constructor() {
+    afterNextRender(() => this.searchBox().nativeElement.focus());
+  }
 
   ratingOf(id: number): number {
     return this.ratings()[id] ?? 0;

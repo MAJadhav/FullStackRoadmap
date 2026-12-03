@@ -1,7 +1,7 @@
 <span class="star-rating">
     <span class="label">{{ label() }}: </span>
     @for (star of stars(); track star) {
-    <button type="button" class="star" [class.filled]="star <= value()" [disabled]="readonly()"
+    <button #starBtn type="button" class="star" [class.filled]="star <= value()" [disabled]="readonly()"
         [attr.aria-label]="'Rate '+star+' of '+max()" (click)="rate(star)"></button>
     }
     <span class="score">{{value()}}/{{max()}}</span>

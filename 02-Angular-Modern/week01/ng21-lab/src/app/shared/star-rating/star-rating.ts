@@ -1,4 +1,4 @@
-import { booleanAttribute, Component, computed, input, model, output } from '@angular/core';
+import { booleanAttribute, Component, computed, ElementRef, input, model, output, viewChildren } from '@angular/core';
 
 @Component({
   selector: 'app-star-rating',
@@ -7,6 +7,13 @@ import { booleanAttribute, Component, computed, input, model, output } from '@an
   styleUrl: './star-rating.scss',
 })
 export class StarRating {
+
+  private readonly starButtons = viewChildren<ElementRef<HTMLButtonElement>>('starBtn');
+
+  focus() {
+    this.starButtons()[0]?.nativeElement.focus();
+  }
+
   value = model<number>(0);
 
   max = input<number>(5);

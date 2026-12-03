@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { CartService } from '../cart-service';
 
@@ -9,5 +9,6 @@ import { CartService } from '../cart-service';
   styleUrl: './cart-summary.scss',
 })
 export class CartSummary {
-  constructor(public cart: CartService){}
+  protected readonly cart = inject(CartService);
+  constructor(){}
 }

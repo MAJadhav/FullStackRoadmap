@@ -1,4 +1,4 @@
-<section class="playground">
+<!-- <section class="playground">
     <h3>Rating Playground</h3>
     <app-star-rating label="Today's Workout" [(value)]="workoutRating"></app-star-rating>
     <p>Parent sees: {{workoutRating()}}</p>
@@ -8,4 +8,22 @@
 </section>
 
 <app-product-list></app-product-list>
-<app-cart-summary></app-cart-summary>
+<app-cart-summary></app-cart-summary> -->
+
+<app-panel heading="Rating Playground">
+    <app-star-rating label="Today's Workout" [(value)]="workoutRating"></app-star-rating>
+    <p>Parent sees: {{workoutRating()}}</p>
+    <app-star-rating label="Gym average" [value]="4" readonly></app-star-rating>
+
+    <div panelFooter>
+        <button (click)="workoutRating.set(3)">Parent: reset to 3</button>
+    </div>
+</app-panel>
+
+<app-panel heading="Products">
+    <app-product-list />
+</app-panel>
+
+<app-panel heading="Cart">
+    <app-cart-summary />
+</app-panel>

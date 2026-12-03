@@ -16,6 +16,9 @@
 @let shown = filtered().length;
 @let total = products().length;
 <h5>Showing {{shown}} of {{total}} Products · Rated: {{ ratedCount() }}</h5>
+<button class="btn-class" (click)="focusFirstUnrated()" [disabled]="unratedOnScreen() === 0">
+    Jump to first unrated {{ unratedOnScreen() }}
+</button>
 @if (lastMessage()) {
     <p class="rated-message">{{lastMessage()}}</p>
 }
